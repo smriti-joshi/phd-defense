@@ -5,7 +5,7 @@ window.RSVP_CONFIG = {
   // Your Apps Script web app URL (it ends in /exec). See README.md.
   // Leave it empty ('') to run in MOCK MODE: everything is saved only in
   // this browser, with a few fake sample guests, so you can test safely.
-  endpoint: '',
+  endpoint: 'https://script.google.com/macros/s/AKfycbweFKNgniLSxWuxJxBzMHOLmzpgrrDdcHaMSTv-jdKsicWMR6RfNo5ING2Q9NVgLQ4v/exec',
 
   // Your name, exactly as in your row of the Guests tab (role = host).
   // Shown on the stage until the Sheet says otherwise.

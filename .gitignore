@@ -1,0 +1,4 @@
+# Private: never publish these to the public GitHub Pages repo.
+# The PDF has team photos; guests.csv is the guest list (import it into the Sheet instead).
+*.pdf
+guests.csv

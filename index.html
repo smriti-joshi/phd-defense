@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fill the room! · PhD defense RSVP</title>
+  <meta name="description" content="RSVP for the PhD defense: make your avatar and fill the room.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FF3D8B">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-step="name">
+
+  <!-- Only visible in mock mode (empty endpoint in config.js) -->
+  <div class="mock-banner" id="mock-banner" hidden>
+    <strong data-i18n="mock.title">🧪 Mock mode</strong>
+    <span id="mock-text"></span>
+    <button type="button" class="btn btn-small" id="mock-new-device" data-i18n="mock.newDevice">Pretend I'm a new device</button>
+    <button type="button" class="btn btn-small" id="mock-reset" data-i18n="mock.reset">Reset mock data</button>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <p class="kicker" data-i18n="kicker">PhD defense</p>
+      <h1 data-i18n="title">Fill the room!</h1>
+      <p class="when" id="when"></p>
+    </div>
+
+    <div class="lang" role="group" data-i18n-aria="lang.label" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false" lang="es">ES</button>
+      <button type="button" data-lang="ca" aria-pressed="false" lang="ca">CA</button>
+    </div>
+
+    <div class="countdown" id="countdown">
+      <div class="cd-units" id="cd-units">
+        <div class="cd-unit cd-pink"><b id="cd-d">00</b><span id="cd-dl">days</span></div>
+        <div class="cd-unit cd-yellow"><b id="cd-h">00</b><span id="cd-hl">hours</span></div>
+        <div class="cd-unit cd-turq"><b id="cd-m">00</b><span id="cd-ml">min</span></div>
+        <div class="cd-unit cd-orange"><b id="cd-s">00</b><span id="cd-sl">sec</span></div>
+      </div>
+      <p class="cd-caption" id="cd-caption"></p>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ============ The RSVP panel: one step visible at a time ============ -->
+    <section class="panel" id="panel" aria-live="polite">
+
+      <!-- 1. Name -->
+      <div class="step" data-step="name">
+        <h2 data-i18n="who">Who are you?</h2>
+        <p class="muted" data-i18n="whoText">Make your avatar and drop it where you will be.</p>
+        <form id="name-form" class="name-form" autocomplete="off" novalidate>
+          <label class="sr-only" for="name-input" data-i18n="namePh">Your name</label>
+          <input id="name-input" name="guestname" type="text" maxlength="60" autocomplete="off" autocapitalize="words"
+                 spellcheck="false" enterkeyhint="go" data-i18n-placeholder="namePh" placeholder="Your name">
+          <button type="submit" class="btn btn-primary" id="name-go" data-i18n="go">Let's go!</button>
+        </form>
+        <p class="hint" data-i18n="nameHint">Your first name is enough.</p>
+        <div class="remembered" id="remembered" hidden>
+          <p class="hint" data-i18n="remembered">On this device:</p>
+          <div class="chips" id="remembered-list"></div>
+        </div>
+      </div>
+
+      <!-- 2a. Several matches -->
+      <div class="step" data-step="pick" hidden>
+        <h2 data-i18n="whichOne">Which one are you?</h2>
+        <div class="choices" id="pick-list"></div>
+        <button type="button" class="btn btn-soft btn-block" id="pick-new" data-i18n="someoneElse">None of these, I'm new here</button>
+        <button type="button" class="btn btn-link" data-action="restart" data-i18n="tryAgain">Try another name</button>
+      </div>
+
+      <!-- 2b. No match: suggestions or walk-in -->
+      <div class="step" data-step="suggest" hidden>
+        <h2 id="suggest-title"></h2>
+        <div id="suggest-box">
+          <p data-i18n="didYouMean">Did you mean…</p>
+          <div class="choices" id="suggest-list"></div>
+        </div>
+        <p id="suggest-none" data-i18n="noSuggestions">No worries: the more the merrier!</p>
+        <button type="button" class="btn btn-primary btn-block" id="join-guest"></button>
+        <button type="button" class="btn btn-link" data-action="restart" data-i18n="tryAgain">Try another name</button>
+      </div>
+
+      <!-- 2c. Already answered, on a new device -->
+      <div class="step" data-step="unlock" hidden>
+        <h2 data-i18n="unlockTitle">Is it really you? 🔐</h2>
+        <p data-i18n="unlockText">Tap your 2 secret emojis, in order.</p>
+        <div class="code-slots" id="unlock-slots"></div>
+        <div class="emoji-grid" id="unlock-grid"></div>
+        <p class="error" id="unlock-error" role="alert"></p>
+        <p class="hint" id="unlock-forgot"></p>
+        <button type="button" class="btn btn-link" data-action="restart" data-i18n="tryAgain">Try another name</button>
+      </div>
+
+      <!-- 2d. Welcome back menu -->
+      <div class="step" data-step="menu" hidden>
+        <div class="menu-head">
+          <div class="menu-avatar" id="menu-avatar"></div>
+          <div>
+            <h2 id="menu-title"></h2>
+            <p id="menu-where"></p>
+          </div>
+        </div>
+        <div class="menu-buttons">
+          <button type="button" class="btn btn-soft btn-block" id="menu-restyle" data-i18n="menu.restyle">Restyle my avatar 🎨</button>
+          <button type="button" class="btn btn-soft btn-block" id="menu-move" data-i18n="menu.move">Move me somewhere else 🚚</button>
+          <button type="button" class="btn btn-soft btn-block" id="menu-options" data-i18n="menu.options">Name &amp; food options ⚙️</button>
+          <button type="button" class="btn btn-primary btn-block" id="menu-bye" data-i18n="menu.bye">All good, thanks! 👋</button>
+        </div>
+        <button type="button" class="btn btn-link" data-action="restart" data-i18n="startOver">Not you? Start over</button>
+      </div>
+
+      <!-- 3. Avatar editor -->
+      <div class="step" data-step="editor" hidden>
+        <h2 id="editor-title"></h2>
+        <p id="editor-intro"></p>
+        <div class="editor-top">
+          <div class="editor-preview" id="editor-avatar"></div>
+          <button type="button" class="btn btn-yellow shuffle" id="shuffle">🎲 <span data-i18n="shuffle">Shuffle</span></button>
+        </div>
+        <div class="tabs" id="editor-tabs" role="tablist"></div>
+        <div class="tab-panel" id="editor-options" role="tabpanel"></div>
+        <div class="nav-row">
+          <button type="button" class="btn btn-link" data-action="back" data-i18n="back">← Back</button>
+          <button type="button" class="btn btn-primary" data-action="next">Next →</button>
+        </div>
+        <button type="button" class="btn btn-link small" id="editor-notyou" data-action="restart"></button>
+      </div>
+
+      <!-- 4. Placement -->
+      <div class="step" data-step="place" hidden>
+        <h2 data-i18n="placeTitle">Where will you be?</h2>
+        <div class="drag-dock">
+          <div class="drag-token" id="drag-token" aria-hidden="true"></div>
+          <p class="drag-hint"><span data-i18n="placeText">Drag your avatar into a box…</span><br><b data-i18n="dragMe">Drag me!</b></p>
+        </div>
+        <p class="or-tap" data-i18n="orTap">…or tap one:</p>
+        <div class="place-buttons">
+          <button type="button" class="btn place-btn pb-inperson" data-box="inperson" aria-pressed="false">🥂 <span data-i18n="box.inperson">In person</span></button>
+          <button type="button" class="btn place-btn pb-online" data-box="online" aria-pressed="false">💻 <span data-i18n="box.online">Online</span></button>
+          <button type="button" class="btn place-btn pb-vibes" data-box="vibes" aria-pressed="false">💖 <span data-i18n="box.vibes">Good vibes jar</span></button>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn btn-link" data-action="back" data-i18n="back">← Back</button>
+        </div>
+      </div>
+
+      <!-- 5. Options -->
+      <div class="step" data-step="options" hidden>
+        <h2 data-i18n="optionsTitle">Almost done!</h2>
+        <label class="switch">
+          <input type="checkbox" id="opt-showname" checked>
+          <span class="track" aria-hidden="true"></span>
+          <span data-i18n="showName">Show my name on the board</span>
+        </label>
+        <p class="hint" id="showname-hint"></p>
+        <div class="food" id="food-wrap">
+          <label for="opt-food" data-i18n="foodLabel">Food notes for the pica-pica</label>
+          <textarea id="opt-food" rows="3" maxlength="300" data-i18n-placeholder="foodPh"></textarea>
+          <p class="hint" id="food-hint"></p>
+        </div>
+        <div class="nav-row">
+          <button type="button" class="btn btn-link" data-action="back" data-i18n="back">← Back</button>
+          <button type="button" class="btn btn-primary" data-action="next">Next →</button>
+        </div>
+      </div>
+
+      <!-- 6. Emoji lock (first save) -->
+      <div class="step" data-step="lock" hidden>
+        <h2 id="lock-title"></h2>
+        <p data-i18n="lockText">Tap 2 emojis, in order, so nobody else can move your avatar.</p>
+        <div class="code-slots" id="lock-slots"></div>
+        <div class="emoji-grid" id="lock-grid"></div>
+        <p class="hint center" data-i18n="lockHint">Remember them!</p>
+        <div class="nav-row">
+          <button type="button" class="btn btn-link" data-action="back" data-i18n="back">← Back</button>
+          <button type="button" class="btn btn-primary" data-action="next" id="lock-save" disabled>Save</button>
+        </div>
+      </div>
+
+      <!-- 7. Celebration -->
+      <div class="step" data-step="done" hidden>
+        <div class="done-row">
+          <div class="done-avatar" id="done-avatar"></div>
+          <div>
+            <h2 id="done-title"></h2>
+            <p id="done-text"></p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-yellow btn-block" id="change" data-i18n="change">Change something</button>
+      </div>
+
+      <p class="error panel-error" id="panel-error" role="alert" hidden></p>
+    </section>
+
+    <!-- ============ The scene: three boxes ============ -->
+    <section class="scene" id="scene" data-i18n-aria="scene.label" aria-label="The room">
+
+      <!-- In person: the room -->
+      <div class="box box-room" data-box="inperson">
+        <div class="box-head">
+          <span class="box-emoji" aria-hidden="true">🥂</span>
+          <div>
+            <h2 data-i18n="box.inperson">In person</h2>
+            <p data-i18n="box.inperson.sub">pica-pica after!</p>
+          </div>
+          <span class="count" id="count-inperson">0</span>
+        </div>
+        <div class="room">
+          <div class="room-wall">
+            <svg class="bunting" id="bunting" viewBox="0 0 1200 56" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"></svg>
+            <div class="stage-row">
+              <div class="stage">
+                <div class="spotlight" aria-hidden="true"></div>
+                <div class="host" id="host-slot"></div>
+                <div class="stage-platform" aria-hidden="true"></div>
+              </div>
+              <svg class="picapica" viewBox="0 0 180 120" aria-hidden="true" focusable="false">
+                <g transform="rotate(-6 46 18)">
+                  <rect x="12" y="6" width="68" height="23" rx="11.5" fill="#FF3D8B"/>
+                  <text x="46" y="22.5" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-weight="600" font-size="13.5" fill="#fff">pica-pica</text>
+                </g>
+                <!-- cava -->
+                <g stroke="#2B1E3F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M101 30 h11 l-2.4 21 h-6.2 z" fill="#FFE27A"/>
+                  <path d="M106.5 51 v11 M101 63 h11" fill="none"/>
+                  <path d="M157 26 h11 l-2.4 21 h-6.2 z" fill="#FFE27A"/>
+                  <path d="M162.5 47 v15 M157 63 h11" fill="none"/>
+                </g>
+                <circle cx="105" cy="38" r="1.3" fill="#fff"/><circle cx="108" cy="44" r="1" fill="#fff"/>
+                <circle cx="161" cy="34" r="1.3" fill="#fff"/><circle cx="164" cy="40" r="1" fill="#fff"/>
+                <!-- legs + cloth -->
+                <rect x="20" y="86" width="7" height="32" rx="3" fill="#B5562E"/>
+                <rect x="153" y="86" width="7" height="32" rx="3" fill="#B5562E"/>
+                <path d="M6 64 H174 V86 Q167 93 160 86 Q153 93 146 86 Q139 93 132 86 Q125 93 118 86 Q111 93 104 86 Q97 93 90 86 Q83 93 76 86 Q69 93 62 86 Q55 93 48 86 Q41 93 34 86 Q27 93 20 86 Q13 93 6 86 Z" fill="#19C3BD"/>
+                <rect x="6" y="64" width="168" height="6" fill="#0E9C97"/>
+                <circle cx="30" cy="78" r="2.4" fill="#fff" opacity=".7"/><circle cx="60" cy="78" r="2.4" fill="#fff" opacity=".7"/>
+                <circle cx="90" cy="78" r="2.4" fill="#fff" opacity=".7"/><circle cx="120" cy="78" r="2.4" fill="#fff" opacity=".7"/>
+                <circle cx="150" cy="78" r="2.4" fill="#fff" opacity=".7"/>
+                <!-- tortilla -->
+                <ellipse cx="34" cy="64" rx="22" ry="5" fill="#fff" stroke="#2B1E3F" stroke-width="1.5"/>
+                <path d="M17 62 A17 11 0 0 1 51 62 Z" fill="#F7C948" stroke="#C98A1B" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M34 51.5 L34 62 M23 55 L34 62 L45 55" stroke="#C98A1B" stroke-width="1.2" fill="none"/>
+                <!-- olives -->
+                <circle cx="77" cy="56" r="3.8" fill="#6E8B3D"/><circle cx="84" cy="53.5" r="3.8" fill="#7E9C45"/><circle cx="91" cy="56" r="3.8" fill="#6E8B3D"/>
+                <path d="M68 57 Q84 75 100 57 Z" fill="#FF8A3D" stroke="#2B1E3F" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- croquetas -->
+                <ellipse cx="138" cy="64" rx="24" ry="5" fill="#fff" stroke="#2B1E3F" stroke-width="1.5"/>
+                <ellipse cx="128" cy="59.5" rx="7" ry="4" fill="#C97B3A"/>
+                <ellipse cx="146" cy="59.5" rx="7" ry="4" fill="#C97B3A"/>
+                <ellipse cx="137" cy="54.5" rx="7" ry="4" fill="#D98C48"/>
+              </svg>
+            </div>
+          </div>
+          <div class="room-floor">
+            <div class="crowd" id="crowd-inperson" data-density="l"></div>
+            <p class="empty" data-i18n="beFirst">Be the first!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Online: the laptop -->
+      <div class="box box-online" data-box="online">
+        <div class="box-head">
+          <span class="box-emoji" aria-hidden="true">💻</span>
+          <div>
+            <h2 data-i18n="box.online">Online</h2>
+            <p data-i18n="box.online.sub">front row from anywhere</p>
+          </div>
+          <span class="count" id="count-online">0</span>
+        </div>
+        <div class="laptop">
+          <div class="screen">
+            <span class="cam" aria-hidden="true"></span>
+            <div class="screen-inner">
+              <span class="live" data-i18n="live">LIVE</span>
+              <div class="crowd tiles" id="crowd-online" data-density="l"></div>
+              <p class="empty" data-i18n="beFirst">Be the first!</p>
+            </div>
+          </div>
+          <div class="laptop-base" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Can't make it: the jar -->
+      <div class="box box-vibes" data-box="vibes">
+        <div class="box-head">
+          <span class="box-emoji" aria-hidden="true">💖</span>
+          <div>
+            <h2 data-i18n="box.vibes">Good vibes jar</h2>
+            <p data-i18n="box.vibes.sub">can't make it, sending courage 💪</p>
+          </div>
+          <span class="count" id="count-vibes">0</span>
+        </div>
+        <div class="jar">
+          <div class="jar-lid" aria-hidden="true"></div>
+          <div class="jar-neck" aria-hidden="true"></div>
+          <div class="jar-body">
+            <span class="floaty f1" aria-hidden="true">💖</span>
+            <span class="floaty f2" aria-hidden="true">✨</span>
+            <span class="floaty f3" aria-hidden="true">💛</span>
+            <span class="floaty f4" aria-hidden="true">🌈</span>
+            <p class="empty" data-i18n="beFirst">Be the first!</p>
+            <div class="crowd pile" id="crowd-vibes" data-density="l"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="board-status" id="board-status" role="status" hidden></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="footer">Made with 💖 for my PhD defense</p>
+  </footer>
+
+  <canvas class="confetti" id="confetti" aria-hidden="true" hidden></canvas>
+  <noscript><p class="noscript">This RSVP page needs JavaScript. Please turn it on, or reply to the calendar invite instead.</p></noscript>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="avatar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

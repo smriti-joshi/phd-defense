@@ -129,7 +129,7 @@
       'err.full': 'The list is full. Please contact {host}.',
       'err.locked': 'This device was forgotten. Enter your emojis to continue.',
 
-      'footer': 'Made with 💖 (and a lot of coffee) for my PhD defense',
+      'footer': 'Made with 💖 for my PhD defense',
 
       'mock.title': '🧪 Mock mode',
       'mock.text': 'Nothing leaves this browser. Try {names}. Sample guests who already answered use the code 🎉🦄. Type "{host}" to set the host look.',
@@ -260,7 +260,7 @@
       'err.full': 'La lista está llena. Contacta con {host}.',
       'err.locked': 'Este dispositivo se ha olvidado. Toca tus emojis para continuar.',
 
-      'footer': 'Hecho con 💖 (y mucho café) para mi defensa de tesis'
+      'footer': 'Hecho con 💖 para mi defensa de tesis'
     },
 
     ca: {
@@ -384,7 +384,7 @@
       'err.full': 'La llista és plena. Contacta amb {host}.',
       'err.locked': "Aquest dispositiu s'ha oblidat. Toca els teus emojis per continuar.",
 
-      'footer': 'Fet amb 💖 (i molt de cafè) per a la meva defensa de tesi'
+      'footer': 'Fet amb 💖 per a la meva defensa de tesi'
     }
   };
 
